@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>CCNA Drill</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#3fb950;--red:#f85149;--blue:#58a6ff;--yellow:#d29922;--purple:#bc8cff;--orange:#f0883e}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow-x:hidden}
+
+  /* ── HEADER ── */
+  .header{background:var(--card);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .header h1{font-size:18px;font-weight:700;color:var(--blue)}
+  .header .score-badge{background:#1f6feb33;border:1px solid var(--blue);color:var(--blue);padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600}
+
+  /* ── HOME SCREEN ── */
+  #home{padding:20px 16px}
+  .welcome{text-align:center;margin-bottom:24px}
+  .welcome h2{font-size:24px;font-weight:700;margin-bottom:8px}
+  .welcome p{color:var(--muted);font-size:15px;line-height:1.5}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+  .stat-card .val{font-size:28px;font-weight:700;color:var(--blue)}
+  .stat-card .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+  .topic-list{margin-bottom:24px}
+  .topic-list h3{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px}
+  .topic-row{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color 0.15s}
+  .topic-row:hover{border-color:var(--blue)}
+  .topic-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .topic-info{flex:1}
+  .topic-name{font-weight:600;font-size:15px}
+  .topic-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .topic-pct{font-size:13px;font-weight:600}
+  .pct-bar{height:4px;background:#30363d;border-radius:2px;margin-top:6px;overflow:hidden}
+  .pct-fill{height:100%;border-radius:2px;transition:width 0.3s}
+  .start-btn{width:100%;background:var(--blue);color:#000;border:none;border-radius:12px;padding:18px;font-size:17px;font-weight:700;cursor:pointer;letter-spacing:0.02em}
+  .start-btn:active{opacity:0.85}
+  .mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .mode-btn{background:var(--card);border:2px solid var(--border);border-radius:10px;padding:12px;text-align:center;cursor:pointer;transition:all 0.15s;font-size:13px;font-weight:600}
+  .mode-btn.active{border-color:var(--blue);color:var(--blue);background:#1f6feb1a}
+  .filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .filter-chip{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:6px 12px;font-size:12px;cursor:pointer;transition:all 0.15s;white-space:nowrap}
+  .filter-chip.active{background:#1f6feb33;border-color:var(--blue);color:var(--blue)}
+
+  /* ── QUIZ SCREEN ── */
+  #quiz{display:none;padding:0 0 100px}
+  .q-header{padding:16px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:57px;z-index:50}
+  .q-progress{background:#30363d;height:4px;border-radius:2px;margin-bottom:10px;overflow:hidden}
+  .q-progress-fill{height:100%;background:var(--blue);border-radius:2px;transition:width 0.3s}
+  .q-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+  .q-topic{background:#1f6feb22;color:var(--blue);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600}
+  .q-body{padding:20px 16px}
+  .q-num{font-size:12px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em}
+  .q-text{font-size:18px;font-weight:600;line-height:1.5;margin-bottom:24px}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .opt{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all 0.15s;display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.4;text-align:left}
+  .opt:active{transform:scale(0.98)}
+  .opt-letter{width:26px;height:26px;border-radius:50%;background:#30363d;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px}
+  .opt.correct{border-color:var(--green);background:#3fb95022}
+  .opt.wrong{border-color:var(--red);background:#f8514922}
+  .opt.correct .opt-letter{background:var(--green);color:#000}
+  .opt.wrong .opt-letter{background:var(--red);color:#fff}
+  .opt.disabled{pointer-events:none;opacity:0.7}
+  .opt.correct.disabled{opacity:1}
+
+  /* ── EXPLANATION ── */
+  .explanation{margin:20px 16px 0;background:#1f6feb1a;border:1px solid #1f6feb55;border-radius:12px;padding:16px;display:none}
+  .explanation.show{display:block}
+  .exp-label{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px}
+  .exp-text{font-size:14px;line-height:1.6;color:var(--text)}
+
+  /* ── BOTTOM BAR ── */
+  .bottom-bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;z-index:100}
+  .tts-btn{background:#30363d;border:none;border-radius:10px;padding:14px 16px;cursor:pointer;color:var(--text);font-size:18px;flex-shrink:0}
+  .tts-btn.speaking{background:#1f6feb33;color:var(--blue)}
+  .next-btn{flex:1;background:var(--green);color:#000;border:none;border-radius:10px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;display:none}
+  .next-btn.show{display:block}
+  .next-btn:active{opacity:0.85}
+
+  /* ── RESULTS ── */
+  #results{display:none;padding:20px 16px;text-align:center}
+  .result-circle{width:140px;height:140px;border-radius:50%;border:6px solid var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 24px;background:#3fb95011}
+  .result-pct{font-size:40px;font-weight:700;color:var(--green)}
+  .result-sub{font-size:13px;color:var(--muted)}
+  .result-breakdown{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:20px;text-align:left}
+  .rb-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+  .rb-row:last-child{border-bottom:none}
+  .rb-topic{color:var(--muted)}
+  .rb-score{font-weight:600}
+  .retry-btn{width:100%;background:var(--blue);color:#000;border:none;border-radius:12px;padding:18px;font-size:17px;font-weight:700;cursor:pointer;margin-bottom:12px}
+  .home-btn{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:16px;font-size:16px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>⚡ CCNA Drill</h1>
+  <div class="score-badge" id="global-score">0 / 0</div>
+</div>
+
+<!-- Home Screen -->
+<div id="home">
+  <div class="welcome">
+    <h2>Pass the CCNA</h2>
+    <p>Walk and drill. Questions read aloud. Track every weak spot.</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="val" id="stat-total">100</div>
+      <div class="lbl">Total Questions</div>
+    </div>
+    <div class="stat-card">
+      <div class="val" id="stat-accuracy" style="color:var(--green)">—</div>
+      <div class="lbl">Accuracy</div>
+    </div>
+    <div class="stat-card">
+      <div class="val" id="stat-streak" style="color:var(--orange)">0</div>
+      <div class="lbl">Current Streak</div>
+    </div>
+    <div class="stat-card">
+      <div class="val" id="stat-done" style="color:var(--purple)">0</div>
+      <div class="lbl">Answered</div>
+    </div>
+  </div>
+
+  <div class="topic-list">
+    <h3>Study Mode</h3>
+    <div class="mode-row">
+      <div class="mode-btn active" id="mode-all" onclick="setMode('all')">🎯 All Topics</div>
+      <div class="mode-btn" id="mode-weak" onclick="setMode('weak')">⚠️ Weak Areas</div>
+      <div class="mode-btn" id="mode-routing" onclick="setMode('routing')">🔀 Routing Only</div>
+      <div class="mode-btn" id="mode-wrong" onclick="setMode('wrong')">❌ Wrong Answers</div>
+    </div>
+  </div>
+
+  <div class="topic-list">
+    <h3>Topic Performance</h3>
+    <div id="topic-stats"></div>
+  </div>
+
+  <button class="start-btn" onclick="startQuiz()">START DRILLING →</button>
+  <br><br>
+  <button class="home-btn" onclick="resetStats()" style="color:var(--red);border-color:var(--red)">Reset All Progress</button>
+</div>
+
+<!-- Quiz Screen -->
+<div id="quiz">
+  <div class="q-header">
+    <div class="q-progress"><div class="q-progress-fill" id="q-progress-fill" style="width:0%"></div></div>
+    <div class="q-meta">
+      <span class="q-topic" id="q-topic-badge">Routing</span>
+      <span id="q-counter">1 of 10</span>
+    </div>
+  </div>
+  <div class="q-body">
+    <div class="q-num" id="q-num">QUESTION 1</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+  </div>
+  <div class="explanation" id="explanation">
+    <div class="exp-label">💡 Explanation</div>
+    <div class="exp-text" id="exp-text"></div>
+  </div>
+</div>
+
+<!-- Results Screen -->
+<div id="results">
+  <div class="result-circle" id="result-circle">
+    <div class="result-pct" id="result-pct">0%</div>
+    <div class="result-sub" id="result-sub">0 / 0</div>
+  </div>
+  <h2 style="margin-bottom:8px" id="result-title">Quiz Complete!</h2>
+  <p style="color:var(--muted);margin-bottom:24px;font-size:15px" id="result-msg"></p>
+  <div class="result-breakdown" id="result-breakdown"></div>
+  <button class="retry-btn" onclick="retryQuiz()">🔁 Retry Wrong Answers</button>
+  <button class="home-btn" onclick="goHome()">← Back to Home</button>
+</div>
+
+<!-- Bottom Bar -->
+<div class="bottom-bar" id="bottom-bar" style="display:none">
+  <button class="tts-btn" id="tts-btn" onclick="toggleTTS()" title="Read aloud">🔊</button>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+</div>
+
+<script src="questions.js"></script>
+<script>
+// ── STATE ──────────────────────────────────────────────
+let stats = JSON.parse(localStorage.getItem('ccna_stats') || '{}');
+let streak = parseInt(localStorage.getItem('ccna_streak') || '0');
+let queue = [], current = 0, quizAnswers = [], mode = 'all';
+let speaking = false, synth = window.speechSynthesis;
+let autoRead = localStorage.getItem('ccna_autoread') === 'true';
+
+const TOPIC_COLORS = {
+  Routing: '#58a6ff', Switching: '#3fb950', Security: '#f85149',
+  'IP Services': '#d29922', Wireless: '#bc8cff', Fundamentals: '#f0883e',
+  WAN: '#79c0ff', Management: '#56d364', Automation: '#e3b341'
+};
+
+// ── STATS ──────────────────────────────────────────────
+function saveStats() {
+  localStorage.setItem('ccna_stats', JSON.stringify(stats));
+  localStorage.setItem('ccna_streak', streak);
+}
+
+function recordAnswer(id, correct) {
+  if (!stats[id]) stats[id] = { attempts: 0, correct: 0 };
+  stats[id].attempts++;
+  if (correct) stats[id].correct++;
+  if (correct) streak++; else streak = 0;
+  saveStats();
+  updateGlobalScore();
+}
+
+function getTopicStats() {
+  const topics = {};
+  for (const q of QUESTIONS) {
+    if (!topics[q.topic]) topics[q.topic] = { attempts: 0, correct: 0, count: 0 };
+    topics[q.topic].count++;
+    if (stats[q.id]) {
+      topics[q.topic].attempts += stats[q.id].attempts;
+      topics[q.topic].correct += stats[q.id].correct;
+    }
+  }
+  return topics;
+}
+
+function resetStats() {
+  if (!confirm('Reset all progress?')) return;
+  stats = {}; streak = 0; saveStats(); renderHome();
+}
+
+// ── HOME ───────────────────────────────────────────────
+function renderHome() {
+  const ts = getTopicStats();
+  let totalAttempts = 0, totalCorrect = 0, answered = 0;
+  for (const q of QUESTIONS) {
+    if (stats[q.id]) { totalAttempts += stats[q.id].attempts; totalCorrect += stats[q.id].correct; if (stats[q.id].attempts > 0) answered++; }
+  }
+  document.getElementById('stat-accuracy').textContent = totalAttempts > 0 ? Math.round(totalCorrect/totalAttempts*100)+'%' : '—';
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('stat-done').textContent = answered;
+  document.getElementById('stat-total').textContent = QUESTIONS.length;
+
+  const container = document.getElementById('topic-stats');
+  container.innerHTML = Object.entries(ts).map(([topic, d]) => {
+    const pct = d.attempts > 0 ? Math.round(d.correct/d.attempts*100) : null;
+    const color = TOPIC_COLORS[topic] || '#58a6ff';
+    const pctStr = pct !== null ? pct + '%' : '—';
+    const pctColor = pct === null ? '' : pct >= 80 ? 'color:var(--green)' : pct >= 60 ? 'color:var(--yellow)' : 'color:var(--red)';
+    return `<div class="topic-row" onclick="setMode('${topic.toLowerCase().replace(/ /g,'-')}');startQuiz()">
+      <div class="topic-dot" style="background:${color}"></div>
+      <div class="topic-info">
+        <div class="topic-name">${topic}</div>
+        <div class="topic-sub">${d.count} questions</div>
+        <div class="pct-bar"><div class="pct-fill" style="width:${pct||0}%;background:${color}"></div></div>
+      </div>
+      <div class="topic-pct" style="${pctColor}">${pctStr}</div>
+    </div>`;
+  }).join('');
+  updateGlobalScore();
+}
+
+function updateGlobalScore() {
+  let attempts = 0, correct = 0;
+  for (const v of Object.values(stats)) { attempts += v.attempts; correct += v.correct; }
+  document.getElementById('global-score').textContent = attempts > 0 ? Math.round(correct/attempts*100)+'%' : '0%';
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('mode-'+m);
+  if (btn) btn.classList.add('active');
+}
+
+// ── QUEUE BUILDING ─────────────────────────────────────
+function buildQueue() {
+  let pool = [...QUESTIONS];
+  if (mode === 'routing') pool = pool.filter(q => q.topic === 'Routing');
+  else if (mode === 'weak') {
+    pool = pool.filter(q => {
+      const s = stats[q.id];
+      if (!s || s.attempts === 0) return true;
+      return (s.correct / s.attempts) < 0.6;
+    });
+    if (pool.length < 5) pool = QUESTIONS;
+  }
+  else if (mode === 'wrong') {
+    pool = pool.filter(q => {
+      const s = stats[q.id];
+      return s && s.attempts > 0 && s.correct < s.attempts;
+    });
+    if (pool.length === 0) { alert('No wrong answers yet! Try All Topics first.'); pool = [...QUESTIONS]; }
+  }
+  else if (mode !== 'all') {
+    const topic = mode.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    pool = pool.filter(q => q.topic.toLowerCase().replace(/ /g,'-') === mode);
+    if (pool.length === 0) pool = [...QUESTIONS];
+  }
+
+  // Weighted shuffle — wrong/unanswered questions come up more often
+  pool.sort(() => {
+    return Math.random() - 0.5;
+  });
+
+  return pool;
+}
+
+// ── QUIZ ───────────────────────────────────────────────
+function startQuiz() {
+  queue = buildQueue();
+  current = 0;
+  quizAnswers = [];
+  stopSpeech();
+  showScreen('quiz');
+  document.getElementById('bottom-bar').style.display = 'flex';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (current >= queue.length) { showResults(); return; }
+  const q = queue[current];
+  const pct = Math.round(current / queue.length * 100);
+
+  document.getElementById('q-progress-fill').style.width = pct + '%';
+  document.getElementById('q-counter').textContent = (current+1) + ' of ' + queue.length;
+  document.getElementById('q-topic-badge').textContent = q.topic + ' · ' + q.subtopic;
+  document.getElementById('q-num').textContent = 'QUESTION ' + (current+1);
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('next-btn').classList.remove('show');
+
+  const letters = ['A','B','C','D','E'];
+  document.getElementById('options').innerHTML = q.options.map((opt, i) =>
+    `<div class="opt" id="opt-${i}" onclick="selectAnswer(${i})">
+      <div class="opt-letter">${letters[i]}</div>
+      <div>${opt}</div>
+    </div>`
+  ).join('');
+
+  if (autoRead) readQuestion(q);
+}
+
+function selectAnswer(idx) {
+  const q = queue[current];
+  const correct = idx === q.answer;
+  recordAnswer(q.id, correct);
+  quizAnswers.push({ q, chosen: idx, correct });
+
+  // Style options
+  document.querySelectorAll('.opt').forEach((el, i) => {
+    el.classList.add('disabled');
+    if (i === q.answer) el.classList.add('correct');
+    else if (i === idx && !correct) el.classList.add('wrong');
+  });
+
+  // Show explanation
+  document.getElementById('exp-text').textContent = q.explanation;
+  document.getElementById('explanation').classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+  document.getElementById('next-btn').textContent = current + 1 >= queue.length ? '🏁 See Results' : 'Next Question →';
+
+  if (!correct) {
+    navigator.vibrate && navigator.vibrate(100);
+  }
+
+  renderHome(); // update stats in background
+}
+
+function nextQuestion() {
+  stopSpeech();
+  current++;
+  renderQuestion();
+}
+
+// ── TTS ────────────────────────────────────────────────
+function readQuestion(q) {
+  if (!synth) return;
+  stopSpeech();
+  const letters = ['A','B','C','D'];
+  const text = q.q + '. ' + q.options.map((o,i) => letters[i]+'. '+o).join('. ');
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = 0.95;
+  utt.lang = 'en-US';
+  utt.onstart = () => { speaking = true; document.getElementById('tts-btn').classList.add('speaking'); };
+  utt.onend = () => { speaking = false; document.getElementById('tts-btn').classList.remove('speaking'); };
+  synth.speak(utt);
+}
+
+function toggleTTS() {
+  if (speaking) { stopSpeech(); return; }
+  const q = queue[current];
+  if (q) readQuestion(q);
+  autoRead = !autoRead;
+  localStorage.setItem('ccna_autoread', autoRead);
+}
+
+function stopSpeech() {
+  if (synth) synth.cancel();
+  speaking = false;
+  const btn = document.getElementById('tts-btn');
+  if (btn) btn.classList.remove('speaking');
+}
+
+// ── RESULTS ────────────────────────────────────────────
+function showResults() {
+  stopSpeech();
+  document.getElementById('bottom-bar').style.display = 'none';
+  const total = quizAnswers.length;
+  const correct = quizAnswers.filter(a => a.correct).length;
+  const pct = Math.round(correct / total * 100);
+
+  document.getElementById('result-pct').textContent = pct + '%';
+  document.getElementById('result-sub').textContent = correct + ' / ' + total + ' correct';
+  const circle = document.getElementById('result-circle');
+  const color = pct >= 80 ? 'var(--green)' : pct >= 60 ? 'var(--yellow)' : 'var(--red)';
+  circle.style.borderColor = color;
+  circle.style.background = color + '11';
+  document.getElementById('result-pct').style.color = color;
+
+  const msgs = pct >= 90 ? "You're ready. Go book the exam." : pct >= 80 ? "Solid. Keep drilling weak spots." : pct >= 60 ? "Getting there. More reps needed." : "Keep going. Every mistake is a lesson.";
+  document.getElementById('result-title').textContent = pct >= 80 ? '🔥 Strong Run!' : pct >= 60 ? '💪 Keep Grinding' : '📚 More Practice Needed';
+  document.getElementById('result-msg').textContent = msgs;
+
+  // Breakdown by topic
+  const byTopic = {};
+  for (const a of quizAnswers) {
+    if (!byTopic[a.q.topic]) byTopic[a.q.topic] = { correct: 0, total: 0 };
+    byTopic[a.q.topic].total++;
+    if (a.correct) byTopic[a.q.topic].correct++;
+  }
+  document.getElementById('result-breakdown').innerHTML = Object.entries(byTopic).map(([topic, d]) => {
+    const p = Math.round(d.correct/d.total*100);
+    const c = p >= 80 ? 'var(--green)' : p >= 60 ? 'var(--yellow)' : 'var(--red)';
+    return `<div class="rb-row"><span class="rb-topic">${topic}</span><span class="rb-score" style="color:${c}">${d.correct}/${d.total} (${p}%)</span></div>`;
+  }).join('');
+
+  showScreen('results');
+}
+
+function retryQuiz() {
+  queue = quizAnswers.filter(a => !a.correct).map(a => a.q);
+  if (queue.length === 0) { alert('You got them all right!'); goHome(); return; }
+  current = 0; quizAnswers = [];
+  document.getElementById('bottom-bar').style.display = 'flex';
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function goHome() {
+  stopSpeech();
+  document.getElementById('bottom-bar').style.display = 'none';
+  showScreen('home');
+  renderHome();
+}
+
+function showScreen(name) {
+  ['home','quiz','results'].forEach(s => document.getElementById(s).style.display = s === name ? 'block' : 'none');
+}
+
+// ── INIT ───────────────────────────────────────────────
+renderHome();
+</script>
+</body>
+</html>
